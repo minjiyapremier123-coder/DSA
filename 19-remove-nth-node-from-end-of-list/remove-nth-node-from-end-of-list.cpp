@@ -1,36 +1,45 @@
 
 class Solution {
 public:
+    ListNode* reverse(ListNode* head) {
+        if(head == NULL || head->next == NULL) {
+            return head;
+        }
+
+        ListNode* NewHead = reverse(head->next);
+
+        head->next->next = head;
+        head->next = NULL;
+
+        return NewHead;
+    }
+
     ListNode* removeNthFromEnd(ListNode* head, int n) {
 
-        ListNode* temp = head;
-        int count = 0;
+        // Reverse the linked list
+        head = reverse(head);
 
-        // Step 1: Count the nodes
-        while(temp != NULL) {
-            count++;
-            temp = temp->next;
+        // Delete the first node
+        if(n == 1) {
+            ListNode* temp = head;
+            head = head->next;
+            delete temp;
+        }
+        else {
+            ListNode* temp = head;
+
+            // Reach the node before the Nth node
+            for(int i = 1; i < n - 1; i++) {
+                temp = temp->next;
+            }
+
+            ListNode* delNode = temp->next;
+            temp->next = temp->next->next;
+            delete delNode;
         }
 
-        // Step 2: If we have to delete the head
-        if(count == n) {
-            ListNode* NewHead = head->next;
-            delete head;
-            return NewHead;
-        }
-
-        // Step 3: Reach the node before the node to delete
-        temp = head;
-
-        for(int i = 1; i < count - n; i++) {
-            temp = temp->next;
-        }
-
-        // Step 4: Delete the required node
-        ListNode* delNode = temp->next;
-        temp->next = temp->next->next;
-
-        delete delNode;
+        // Reverse again
+        head = reverse(head);
 
         return head;
     }
